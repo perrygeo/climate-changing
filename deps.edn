@@ -14,13 +14,13 @@
            ring/ring-headers              {:mvn/version "0.4.0"}
            ring/ring-ssl                  {:mvn/version "0.4.0"}
            techascent/tech.ml.dataset     {:mvn/version "8.027"}}
- :aliases {:shadow-cljs {:extra-deps {thheller/shadow-cljs {:mvn/version "3.5.13"}}}
+ :aliases {:shadow-cljs {:extra-deps {thheller/shadow-cljs {:mvn/version "3.5.14"}}}
            :dev         {:extra-paths ["dev"]
                          :jvm-opts    ["--enable-native-access=ALL-UNNAMED"
                                        "-Djdk.attach.allowAttachSelf=true"]
                          :extra-deps  {cider/piggieback     {:mvn/version "0.8.0"}
                                        integrant/repl       {:mvn/version "0.5.1"}
-                                       thheller/shadow-cljs {:mvn/version "3.5.13"}}
+                                       thheller/shadow-cljs {:mvn/version "3.5.14"}}
                          :main-opts   ["-m" "shadow.cljs.devtools.cli" "server"]}
            :build       {:extra-paths ["build"]
                          :extra-deps  {io.github.clojure/tools.build
