@@ -52,6 +52,7 @@ update:
 	rm package-lock.json
 	npm update
 	cd src/rs/era5-timeseries && cargo update
+	cd infra && nix flake update
 
 check:
 	clj-kondo --lint src test

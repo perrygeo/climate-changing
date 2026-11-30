@@ -2,15 +2,21 @@
 # EC2 application server
 ########################################
 
-# Latest official NixOS AMI for the target region.
-# See https://nixos.org/download/#nixos-amazon for the current channel/owner.
+# Official NixOS AMI for the target region, pinned to an exact snapshot so a
+# new channel release does not silently force an instance replacement.
+#
+# The AMI is only the bootstrap image: the running OS is fully driven by the
+# flake (nixos-26.05 in ../flake.nix, pinned by ../flake.lock) and applied via
+# nixos-rebuild. To update the OS run `nix flake update` + `terraform apply`
+# (or `nixos-rebuild switch --flake .#app`). To adopt a newer bootstrap AMI,
+# bump the snapshot name below and apply (replaces the instance once).
+# See https://nixos.org/download/#nixos-amazon for the channel/owner.
 data "aws_ami" "nixos" {
-  most_recent = true
-  owners      = ["427812963091"]
+  owners = ["427812963091"]
 
   filter {
     name   = "name"
-    values = ["nixos/26.05*"]
+    values = ["nixos/26.05.12707.718f670e8453-x86_64-linux"]
   }
 
   filter {

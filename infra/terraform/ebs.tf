@@ -12,10 +12,20 @@
 ########################################
 
 resource "aws_ebs_volume" "data" {
-  availability_zone = aws_instance.app.availability_zone
+  availability_zone = aws_subnet.app.availability_zone
   size              = var.data_volume_size
   type              = "gp3"
   encrypted         = true
+
+  # This volume holds the era_ts timeseries and MUST survive instance rebuilds.
+  # Two guards keep it from being destroyed by unrelated changes:
+  #   * availability_zone comes from the (static) subnet, not the instance's
+  #     computed AZ, so replacing the instance does not force a new volume.
+  #   * prevent_destroy turns any replacement into a hard error, requiring a
+  #     deliberate edit to this flag before the volume can ever be destroyed.
+  lifecycle {
+    prevent_destroy = true
+  }
 
   tags = {
     Name = "climate-changed-era-ts-data"

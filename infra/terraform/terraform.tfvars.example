@@ -13,7 +13,7 @@ ssh_public_key = "ssh-ed25519 AAAA... you@host"
 ssh_private_key_path = "~/.ssh/id_ed25519"
 
 # Lock SSH down to your IP. Find it with: curl -s https://checkip.amazonaws.com
-ssh_allowed_cidr = "203.0.113.7/32"
+ssh_allowed_cidr = "38.175.177.22/32"
 
 # Must be globally unique across all of S3.
 data_bucket_name = "climate-changed-timeseries"
