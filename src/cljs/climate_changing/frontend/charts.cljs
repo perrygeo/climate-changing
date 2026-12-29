@@ -106,20 +106,28 @@
   [n total]
   (if (zero? total) 0 (/ n total)))
 
-(defn- fmt-pct
-  "Format a 0\u20131 fraction as a percentage string with sensible precision.
+(def ^:private hours-in-average-year
+  "Hours in an average (365.25-day) year, used to express a frequency as
+  expected hours per year. ERA5 observations are hourly, so a frequency is
+  the share of observed hours in a temperature band."
+  8766)
 
-  A nonzero fraction that rounds to less than 0.01% is rendered as \"<0.01%\"
-  rather than \"0.00%\", so a tiny-but-real rate is visually distinct from an
+(defn- fmt-hours-per-year
+  "Format a 0\u20131 frequency as expected hours in an average year, rounded
+  to whole hours.
+
+  A nonzero frequency below 1 hr/yr is rendered as \"<1 hr/yr\" rather than
+  \"0 hrs/yr\", so a tiny-but-real rate is visually distinct from an
   actually-zero one (otherwise the note contradicts the \"new\"/\"eliminated\"
-  ratio labels)."
+  ratio labels). A frequency rounding to 1 uses the singular \"hr/yr\"."
   [frac]
-  (let [x (* 100 frac)]
+  (let [h (* frac hours-in-average-year)
+        rounded (.toFixed h 0)]
     (cond
-      (zero? frac) "0.00%"
-      (< x 0.01)   "<0.01%"
-      (< x 1)      (str (.toFixed x 2) "%")
-      :else        (str (.toFixed x 1) "%"))))
+      (zero? frac) "0 hrs/yr"
+      (< h 1)      "<1 hr/yr"
+      (= "1" rounded) "1 hr/yr"
+      :else        (str rounded " hrs/yr"))))
 
 (defn- fmt-multiplier
   "Format a >=1 multiplier. Uses 2 decimals when the multiplier is close
@@ -223,16 +231,16 @@
              [:span {:class "summary-facts__value"}
               (fmt-ratio (freq hot-base total-base) (freq hot-mod total-mod))]
              [:span {:class "summary-facts__note"}
-              (str " (" (fmt-pct (freq hot-base total-base))
-                   " \u2192 " (fmt-pct (freq hot-mod total-mod)) " likely)")]]
+              (str " (" (fmt-hours-per-year (freq hot-base total-base))
+                   " \u2192 " (fmt-hours-per-year (freq hot-mod total-mod)) ")")]]
             [:li
              [:span {:class "summary-facts__label"}
               (str "Cold hours (\u2264" (threshold-label cold-threshold-c) "): ")]
              [:span {:class "summary-facts__value"}
               (fmt-ratio (freq cold-base total-base) (freq cold-mod total-mod))]
              [:span {:class "summary-facts__note"}
-              (str " (" (fmt-pct (freq cold-base total-base))
-                   " \u2192 " (fmt-pct (freq cold-mod total-mod)) " likely)")]]]])))))
+              (str " (" (fmt-hours-per-year (freq cold-base total-base))
+                   " \u2192 " (fmt-hours-per-year (freq cold-mod total-mod)) ")")]]]])))))
 
 (defn temperature-heatmap
   "Observation-count heatmap for an ERA5 summary.
